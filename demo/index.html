@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elves in the Glass</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#eef4f8}
+  body{background:radial-gradient(ellipse at 50% 0%,#24435e 0%,#0d1b2a 60%,#08111b 100%)}
+  .snow{position:fixed;inset:0;pointer-events:none}
+  .wrap{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;box-sizing:border-box}
+  h1{margin:0;font-size:clamp(28px,6vw,56px);font-weight:700;letter-spacing:.02em}
+  #cd{font-size:clamp(22px,5vw,44px);font-variant-numeric:tabular-nums;opacity:.9}
+  p{margin:0;opacity:.75;max-width:560px;line-height:1.45}
+  .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;max-width:560px}
+  input{flex:1 1 240px;font-size:18px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff}
+  button{font-size:17px;padding:12px 18px;border-radius:12px;border:0;font-weight:600;color:#fff;background:#2f7d4a;cursor:pointer}
+  button.alt{background:rgba(255,255,255,.15)}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<canvas class="snow" id="snow"></canvas>
+<div class="wrap" id="ui">
+  <h1>Elves in the Glass</h1>
+  <div id="cd"></div>
+  <p>Tap the screen or press <b>Play</b> to call the elves. Type a message to have them write it instead of the countdown.</p>
+  <div class="row">
+    <input id="msg" maxlength="100" placeholder="Optional message (use | for a line break)">
+    <button id="play">Play</button>
+    <button id="full" class="alt">Full screen</button>
+  </div>
+  <p style="font-size:14px">Page options: <code>?msg=Be good!</code> sets the message, <code>?every=30</code> plays every 30 minutes, <code>&amp;clean=1</code> hides these controls.</p>
+</div>
+<script type="module">
+  import "../elves-in-the-glass.js";
+  const q = new URLSearchParams(location.search);
+  const $ = (id) => document.getElementById(id);
+  if (q.get("msg")) $("msg").value = q.get("msg");
+  if (q.get("clean") === "1") [...document.querySelectorAll(".row, p")].forEach((e) => e.classList.add("hide"));
+
+  const play = () => window.elfFog && window.elfFog.play($("msg").value.trim() || null);
+  $("play").onclick = (e) => { e.stopPropagation(); play(); };
+  $("full").onclick = (e) => { e.stopPropagation(); document.documentElement.requestFullscreen?.(); };
+  $("msg").onclick = (e) => e.stopPropagation();
+  document.body.addEventListener("click", (e) => { if (!document.getElementById("elf-fog")) play(); });
+  const every = parseFloat(q.get("every"));
+  if (every > 0) setInterval(play, every * 60000);
+
+  // little countdown + snow behind the elves
+  const cd = () => {
+    const now = new Date(); let t = new Date(now.getFullYear(), 11, 25);
+    if (now >= new Date(now.getFullYear(), 11, 26)) t = new Date(now.getFullYear() + 1, 11, 25);
+    const s = Math.max(0, Math.floor((t - now) / 1000));
+    $("cd").textContent = s ? `${Math.floor(s / 86400)}d ${Math.floor(s % 86400 / 3600)}h ${Math.floor(s % 3600 / 60)}m ${s % 60}s til Christmas` : "Merry Christmas!";
+  };
+  cd(); setInterval(cd, 1000);
+  const c = $("snow"), x = c.getContext("2d");
+  const flakes = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.5, v: 0.0006 + Math.random() * 0.0012 }));
+  const draw = () => {
+    c.width = innerWidth; c.height = innerHeight;
+    x.fillStyle = "rgba(255,255,255,.8)";
+    flakes.forEach((f) => { f.y += f.v; if (f.y > 1) f.y = 0; x.beginPath(); x.arc(f.x * c.width + Math.sin(f.y * 12) * 8, f.y * c.height, f.r, 0, 7); x.fill(); });
+    requestAnimationFrame(draw);
+  };
+  draw();
+</script>
+</body>
+</html>

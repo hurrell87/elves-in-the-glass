@@ -1,0 +1,56 @@
+blueprint:
+  name: Elves in the Glass - play when something happens
+  description: >
+    Starts the elves on your dashboard screens when any sensor, button or switch you pick changes.
+    Use it for a motion sensor in another room, a door opening, a Zigbee button, a wall display button, and so on.
+    Motion, occupancy and door sensors start the show when they turn on; buttons and event entities start it on each press.
+    Needs the Button helper "Elves Play" (input_button.elves_play).
+  domain: automation
+  source_url: https://github.com/hurrell87/elves-in-the-glass/blob/main/blueprints/automation/elves_play_on_trigger.yaml
+  input:
+    trigger_entities:
+      name: What starts the elves
+      description: One or more sensors, buttons or event entities.
+      selector:
+        entity:
+          multiple: true
+    play_button:
+      name: Elves play button helper
+      default: input_button.elves_play
+      selector:
+        entity:
+          filter:
+            - domain: input_button
+    only_season:
+      name: Only Nov 25 - Dec 25
+      description: Turn off to let the trigger start the elves all year.
+      default: true
+      selector:
+        boolean: {}
+
+mode: single
+max_exceeded: silent
+
+variables:
+  only_season: !input only_season
+
+triggers:
+  - trigger: state
+    entity_id: !input trigger_entities
+
+conditions:
+  - condition: template
+    value_template: >
+      {{ trigger.to_state is not none and trigger.from_state is not none
+         and trigger.to_state.state != trigger.from_state.state
+         and trigger.to_state.state not in ['unknown', 'unavailable']
+         and (trigger.to_state.domain != 'binary_sensor' or trigger.to_state.state == 'on') }}
+  - condition: template
+    value_template: >
+      {% set md = now().month * 100 + now().day %}
+      {{ not only_season or (1125 <= md <= 1225) }}
+
+actions:
+  - action: input_button.press
+    target:
+      entity_id: !input play_button
