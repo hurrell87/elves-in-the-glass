@@ -1,6 +1,6 @@
 # 🎄 Elves in the Glass
 
-A holiday surprise for your Home Assistant dashboard screen. When someone walks by, three elves pop up "inside" the screen, blow on the glass until it fogs up, press their hands against it, and one of them finger-writes a **live countdown to Christmas morning** that ticks down while you watch. You can also have them write **your own message** for the day, like `Be good today, Ryleigh!`.
+A holiday surprise for your Home Assistant dashboard screen. When someone walks by, three elves pop up "inside" the screen, blow on the glass until it fogs up, press their hands against it, and one of them finger-writes a **live countdown to Christmas morning** that ticks down while you watch. You can also have them write **your own message** for the day, like `Be good today, Emma!`.
 
 ![Elves in the Glass preview](docs/preview.gif)
 
@@ -53,7 +53,7 @@ type: custom:elf-message-card
 ```
 
 Type a message → **Save for today**. **Preview** plays the elves right there. **Back to countdown** clears your message.
-Use `|` to choose where the line breaks, like `Ryleigh|be good today!`.
+Use `|` to choose where the line breaks, like `Emma|be good today!`.
 
 ## 4. Reset the message at midnight
 
@@ -137,7 +137,7 @@ action: input_text.set_value
 target:
   entity_id: input_text.elf_message
 data:
-  value: "Happy birthday|Jacob!"
+  value: "Happy birthday|Leo!"
 ```
 
 ---
